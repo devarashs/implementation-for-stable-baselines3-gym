@@ -1,0 +1,33 @@
+[project]
+name = "rl-playground"
+version = "0.1.0"
+description = "Learning project: PPO, DQN and SAC agents trained with Stable-Baselines3"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "gymnasium>=1.4,<2",
+    "numpy>=2",
+    "stable-baselines3>=2.9.2,<3",
+    "tensorboard>=2.20",
+    "torch>=2.8,<3",
+]
+
+# MiniHack is not an extra here: NLE pins gymnasium==1.2.0 and only runs on
+# Linux, so it has its own project and lockfile in minihack-scripts/.
+[project.optional-dependencies]
+box2d = ["gymnasium[box2d]"]
+render = ["gymnasium[classic-control]"]
+
+[tool.uv]
+package = false
+
+# The networks are small MLPs that train on the CPU. The default Linux wheels
+# would add several gigabytes of CUDA libraries.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
