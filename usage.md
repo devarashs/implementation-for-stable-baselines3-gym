@@ -83,6 +83,7 @@ Play scripts load that best model and act deterministically. Options:
 | --- | --- |
 | `--episodes 5` | How many episodes to play |
 | `--seed 0` | Seed for the starting states |
+| `--save-scores FILE` | Write every return, the seeds and the package versions to a JSON file |
 | `--no-render` | Print the returns without opening a window |
 | `--model-path PATH` | Another model, such as the final one (`models/dqn_acrobot.zip`). Only load files you trust: loading a model can run code. |
 

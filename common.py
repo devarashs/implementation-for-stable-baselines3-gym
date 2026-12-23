@@ -1,7 +1,10 @@
 """Command-line options and the play loop shared by the example scripts."""
 
 import argparse
+import json
+import platform
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 
@@ -23,6 +26,7 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--episodes", type=int, default=5)
     parser.add_argument("--no-render", action="store_true")
+    parser.add_argument("--save-scores", type=Path, help="write the returns to a JSON file")
     args = parser.parse_args()
 
     if args.episodes < 1:
@@ -51,3 +55,22 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
         print(f"Episode {episode + 1}: return {total:.2f}{outcome}")
     env.close()
     print(f"Mean return over {len(returns)} episodes: {sum(returns) / len(returns):.2f}")
+    if args.save_scores:
+        save_scores(args.save_scores, model, env.spec.id, args.seed, returns)
+
+
+def save_scores(path, model, env_id, eval_seed, returns):
+    packages = ["stable-baselines3", "gymnasium", "numpy", "torch"]
+    record = {
+        "environment": env_id,
+        "algorithm": type(model).__name__,
+        "training_seed": model.seed,
+        "training_steps": model._total_timesteps,
+        "steps_trained_when_saved": model.num_timesteps,
+        "evaluation_seed": eval_seed,
+        "platform": platform.system(),
+        "versions": {"python": platform.python_version()} | {p: version(p) for p in packages},
+        "returns": returns,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record) + "\n", encoding="utf-8")
