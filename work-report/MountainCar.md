@@ -52,10 +52,10 @@ This work report details the implementation, training, and evaluation of a Deep 
 
 ```python
 # Hyperparameters
-total_timesteps = 1, 000, 000
+total_timesteps = 1,000,000
 learning_rate = 1e-3
-buffer_size = 50, 000
-learning_starts = 10, 000
+buffer_size = 50,000
+learning_starts = 10,000
 batch_size = 64
 tau = 1.0
 gamma = 0.99

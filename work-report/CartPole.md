@@ -51,7 +51,7 @@ This work report details the implementation, training, and evaluation of a Proxi
 
 ```python
 # Hyperparameters (using SB3 defaults optimized for CartPole)
-total_timesteps = 10, 000
+total_timesteps = 10,000
 policy = "MlpPolicy"
 verbose = 1
 tensorboard_log = "cartpole-scripts/logs"
@@ -70,8 +70,8 @@ tensorboard_log = "cartpole-scripts/logs"
 
 ```python
 # PPO loss components (implemented in Stable Baselines3)
-ratio = π_new(a | s) / π_old(a | s)  # Probability ratio
-clipped_ratio = clip(ratio, 1 - ε, 1 + ε)  # ε = 0.2 typically
+ratio = π_new(a|s) / π_old(a|s)  # Probability ratio
+clipped_ratio = clip(ratio, 1-ε, 1+ε)  # ε = 0.2 typically
 policy_loss = -min(ratio * advantage, clipped_ratio * advantage)
 
 # Value function loss

@@ -41,6 +41,8 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 extend-select = ["I"]
+ignore = ["C408"]  # dict(...) is fine for keyword arguments
