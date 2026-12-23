@@ -1,4 +1,5 @@
 import gymnasium as gym
+import numpy as np
 
 
 def position(obs):
@@ -22,11 +23,27 @@ class WallPenaltyWrapper(gym.Wrapper):
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         new_position = position(obs)
-        # The arrays no longer describe the map once the episode has ended.
-        if new_position == self.last_position and not (terminated or truncated):
+        # The arrays no longer describe the map once the game has ended.
+        if new_position == self.last_position and not terminated:
             reward -= 0.1
         self.last_position = new_position
         return obs, reward, terminated, truncated, info
+
+
+class SeedWrapper(gym.Wrapper):
+    """Give NLE a new seed before every episode.
+
+    NLE ignores reset(seed=...), and it forgets seeds set with seed() after one
+    reset. Without this, every later episode uses the system's randomness.
+    """
+
+    def reset(self, *, seed=None, options=None):
+        # As in Gymnasium: a seed restarts the stream, no seed continues it.
+        if seed is not None or not hasattr(self, "generator"):
+            self.generator = np.random.default_rng(seed)
+        core, disp = (int(n) for n in self.generator.integers(2**31, size=2))
+        self.unwrapped.seed(core=core, disp=disp, reseed=False)
+        return self.env.reset(seed=seed, options=options)
 
 
 class SuccessWrapper(gym.Wrapper):
@@ -42,11 +59,21 @@ class SuccessWrapper(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
 
-def make_env(render_mode=None, seed=0, wall_penalty=False):
+def limit_steps(env):
+    """Let Gymnasium stop the episode at NLE's step limit, not NLE itself.
+
+    NLE reports its limit as terminated, as if the agent had failed. It also
+    quits the game first, so the last observation is blank. PPO needs truncated
+    and a real observation to estimate what the rest would have been worth.
+    """
+    limit = env.unwrapped._max_episode_steps
+    env.unwrapped._max_episode_steps = limit + 1
+    return gym.wrappers.TimeLimit(env, limit)
+
+
+def make_env(render_mode=None, wall_penalty=False, env_id="MiniHack-Room-5x5-v0"):
     import minihack  # noqa: F401  (registers the environments; Linux only)
 
-    env = gym.make("MiniHack-Room-5x5-v0", render_mode=render_mode)
-    # NLE ignores reset(seed=...); its own generators are seeded separately.
-    env.unwrapped.seed(core=seed, disp=seed, reseed=False)
-    env = SuccessWrapper(env)
+    env = gym.make(env_id, render_mode=render_mode)
+    env = SuccessWrapper(SeedWrapper(limit_steps(env)))
     return WallPenaltyWrapper(env) if wall_penalty else env

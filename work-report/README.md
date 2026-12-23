@@ -26,12 +26,22 @@ What this shows, and what it does not:
 - CartPole used its default budget. Acrobot and MountainCar used 100,000 steps, a tenth of their default, to keep the runs short. Their default budgets have not been measured.
 - LunarLander, continuous MountainCar and MiniHack have only been trained for about 10,000 steps, in the automated tests. That proves that the scripts run, not that the agents learn, so there are no results for them.
 
-The JSON files hold every episode's return, the seeds and the package versions. To repeat a run:
+These commands produced all of the rows. Each run overwrites the previous model, so every agent plays right after its training.
 
 ```bash
-uv run python -m acrobot-scripts.train --seed 0 --timesteps 100000
-uv run python -m acrobot-scripts.play --no-render --episodes 100 --seed 1000 --save-scores results/acrobot-seed0.json
+for seed in 0 1 2 3 4; do
+  uv run python -m cartpole-scripts.train --seed $seed --timesteps 10000
+  uv run python -m cartpole-scripts.play --no-render --episodes 100 --seed 1000 --save-scores results/cartpole-seed$seed.json
+done
+for name in acrobot mountaincar; do
+  for seed in 0 1 2; do
+    uv run python -m $name-scripts.train --seed $seed --timesteps 100000
+    uv run python -m $name-scripts.play --no-render --episodes 100 --seed 1000 --save-scores results/$name-seed$seed.json
+  done
+done
 ```
+
+Each JSON file holds its own two commands, the commit, the seeds, the package versions and every episode's return. The commands and commit were added to these files afterwards: the runs were made just before commit `5d9fd6a`, with the same training scripts that it contains. New files record them automatically.
 
 The same seed gives the same result on the same machine and versions. Another platform or PyTorch version can give a different one.
 

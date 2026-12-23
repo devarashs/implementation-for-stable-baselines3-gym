@@ -3,6 +3,8 @@
 import argparse
 import json
 import platform
+import subprocess
+import sys
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -35,11 +37,12 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
         parser.error(f"no model at {args.model_path}: run the matching train script first")
 
     model = algorithm.load(args.model_path)
-    env = make_env(render_mode=None if args.no_render else "human", seed=args.seed)
+    env = make_env(render_mode=None if args.no_render else "human")
 
     returns = []
     for episode in range(args.episodes):
-        # Seed once: later episodes continue the same random stream.
+        # Seed the first reset only: later episodes continue the same random stream,
+        # so they start differently but the same way every time.
         obs, info = env.reset(seed=args.seed if episode == 0 else None)
         total, done = 0.0, False
         while not done:
@@ -61,7 +64,12 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
 
 def save_scores(path, model, env_id, eval_seed, returns):
     packages = ["stable-baselines3", "gymnasium", "numpy", "torch"]
+    script = Path(sys.argv[0]).parent.name  # such as acrobot-scripts
+    train = f"--seed {model.seed} --timesteps {model._total_timesteps}"
     record = {
+        "train_command": f"python -m {script}.train {train}",
+        "play_command": f"python -m {script}.play {' '.join(sys.argv[1:])}",
+        "commit": current_commit(),
         "environment": env_id,
         "algorithm": type(model).__name__,
         "training_seed": model.seed,
@@ -74,3 +82,15 @@ def save_scores(path, model, env_id, eval_seed, returns):
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+
+def current_commit():
+    """Return the checked-out commit, marked "-dirty" if files were changed."""
+    command = ["git", "describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"]
+    try:
+        result = subprocess.run(
+            command, cwd=Path(__file__).parent, capture_output=True, text=True, check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return result.stdout.strip()

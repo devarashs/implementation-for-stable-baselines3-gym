@@ -26,9 +26,10 @@ def main():
     os.makedirs(eval_log_dir, exist_ok=True)
 
     # Environments
-    env = Monitor(make_env(seed=args.seed, wall_penalty=True))
+    env = Monitor(make_env(wall_penalty=True))
     # Judge the environment's own reward, not the shaped one
-    eval_env = Monitor(make_env(seed=args.seed + 1))
+    eval_env = Monitor(make_env())
+    eval_env.reset(seed=args.seed + 1)
 
     # Model and policy
     policy_kwargs = dict(net_arch=[128, 128])
