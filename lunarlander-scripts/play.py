@@ -1,19 +1,12 @@
 import gymnasium as gym
 from stable_baselines3 import DQN
 
-# Create the environment with rendering enabled
-env = gym.make("LunarLander-v3", render_mode="human")
+from common import play
 
-# Load the trained model (adjust the path if needed)
-model = DQN.load("models/lunarlander/best/best_model")
 
-# Reset environment
-obs, _ = env.reset()
+def make_env(render_mode, seed):
+    return gym.make("LunarLander-v3", render_mode=render_mode)
 
-# Run the agent
-for _ in range(2000):
-    action, _states = model.predict(obs, deterministic=True)
-    obs, reward, terminated, truncated, info = env.step(action)
 
-    if terminated or truncated:
-        obs, _ = env.reset()
+if __name__ == "__main__":
+    play(DQN, make_env, "models/lunarlander/best/best_model.zip")

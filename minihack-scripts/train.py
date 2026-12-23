@@ -1,47 +1,17 @@
 import os
-import gymnasium as gym
-import minihack
-import numpy as np
-from gymnasium import Wrapper
+
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
 from stable_baselines3.common.monitor import Monitor
 
+from common import train_options
 
-class WallPenaltyWrapper(Wrapper):
-    def step(self, action):
-        prev_pos = self.unwrapped.last_observation
-        obs, reward, terminated, truncated, info = self.env.step(action)
-        curr_pos = self.unwrapped.last_observation
-
-        if prev_pos == curr_pos and action < 4:
-            reward -= 0.1
-        return obs, reward, terminated, truncated, info
+from .wrappers import make_env
 
 
-class GoalRewardWrapper(Wrapper):
-    def step(self, action):
-        obs, reward, terminated, truncated, info = self.env.step(action)
+def main():
+    args = train_options(timesteps=1_000_000)
 
-        if info.get("chars", None) is not None:
-            chars = info["chars"]
-            if b">" in chars:
-                goal_pos = tuple(zip(*np.where(chars == b">")))[0]
-                agent_pos = tuple(zip(*np.where(chars == b"@")))[0]
-                if goal_pos == agent_pos:
-                    reward += 1.0
-                    terminated = True
-        return obs, reward, terminated, truncated, info
-
-
-def make_env(render_mode=None):
-    env = gym.make("MiniHack-Room-5x5-v0", render_mode=render_mode)
-    env = GoalRewardWrapper(env)
-    env = WallPenaltyWrapper(env)
-    return Monitor(env)
-
-
-if __name__ == "__main__":
     # Setup directories
     log_dir = "minihack-scripts/logs"
     models_dir = "models/minihack"
@@ -56,8 +26,9 @@ if __name__ == "__main__":
     os.makedirs(eval_log_dir, exist_ok=True)
 
     # Environments
-    env = make_env()
-    eval_env = make_env()
+    env = Monitor(make_env(seed=args.seed, wall_penalty=True))
+    # Judge the environment's own reward, not the shaped one
+    eval_env = Monitor(make_env(seed=args.seed + 1))
 
     # Model and policy
     policy_kwargs = dict(net_arch=[128, 128])
@@ -65,6 +36,7 @@ if __name__ == "__main__":
         "MultiInputPolicy",
         env,
         verbose=1,
+        seed=args.seed,
         tensorboard_log=log_dir,
         policy_kwargs=policy_kwargs,
         n_steps=4096,
@@ -95,10 +67,13 @@ if __name__ == "__main__":
 
     # Training
     model.learn(
-        total_timesteps=1_000_000,
+        total_timesteps=args.timesteps,
         callback=[eval_callback, checkpoint_callback]
     )
 
     # Save final model
     model.save(f"{models_dir}/ppo_minihack_room")
-    print("✅ Training complete and model saved.")
+
+
+if __name__ == "__main__":
+    main()

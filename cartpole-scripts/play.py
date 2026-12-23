@@ -1,12 +1,12 @@
 import gymnasium as gym
 from stable_baselines3 import PPO
 
-env = gym.make("CartPole-v1", render_mode="human")
-model = PPO.load("models/ppo_cartpole")
+from common import play
 
-obs, _ = env.reset()
-for _ in range(1000):
-    action, _states = model.predict(obs)
-    obs, reward, terminated, truncated, _ = env.step(action)
-    if terminated or truncated:
-        obs, _ = env.reset()
+
+def make_env(render_mode, seed):
+    return gym.make("CartPole-v1", render_mode=render_mode)
+
+
+if __name__ == "__main__":
+    play(PPO, make_env, "models/cartpole/best/best_model.zip")

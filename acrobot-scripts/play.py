@@ -1,17 +1,12 @@
 import gymnasium as gym
 from stable_baselines3 import DQN
 
-# Create environment with human rendering
-env = gym.make("Acrobot-v1", render_mode="human")
+from common import play
 
-# Load the best trained model
-model = DQN.load("models/dqn_acrobot")
 
-obs, _ = env.reset()
+def make_env(render_mode, seed):
+    return gym.make("Acrobot-v1", render_mode=render_mode)
 
-for _ in range(2000):
-    action, _states = model.predict(obs, deterministic=True)
-    obs, reward, terminated, truncated, info = env.step(action)
 
-    if terminated or truncated:
-        obs, _ = env.reset()
+if __name__ == "__main__":
+    play(DQN, make_env, "models/acrobot/best/best_model.zip")
