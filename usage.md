@@ -82,12 +82,8 @@ Play scripts load that best model and act deterministically. Options:
 | Option | Meaning |
 | --- | --- |
 | `--episodes 5` | How many episodes to play |
-<<<<<<< HEAD
-| `--seed 0` | Seed for the starting states |
 | `--save-scores FILE` | Write every return, the commands, commit, seeds and package versions to a JSON file |
-=======
 | `--seed 0` | Seed for the sequence of episodes. The episodes start differently, and the same seed repeats the sequence. |
->>>>>>> ci/lint-and-smoke-training
 | `--no-render` | Print the returns without opening a window |
 | `--model-path PATH` | Another model, such as the final one (`models/dqn_acrobot.zip`). Only load files you trust: loading a model can run code. |
 
