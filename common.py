@@ -31,11 +31,12 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
         parser.error(f"no model at {args.model_path}: run the matching train script first")
 
     model = algorithm.load(args.model_path)
-    env = make_env(render_mode=None if args.no_render else "human", seed=args.seed)
+    env = make_env(render_mode=None if args.no_render else "human")
 
     returns = []
     for episode in range(args.episodes):
-        # Seed once: later episodes continue the same random stream.
+        # Seed the first reset only: later episodes continue the same random stream,
+        # so they start differently but the same way every time.
         obs, info = env.reset(seed=args.seed if episode == 0 else None)
         total, done = 0.0, False
         while not done:

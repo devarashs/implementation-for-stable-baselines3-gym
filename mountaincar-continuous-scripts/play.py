@@ -4,7 +4,7 @@ from stable_baselines3 import SAC
 from common import play
 
 
-def make_env(render_mode, seed):
+def make_env(render_mode):
     return gym.make("MountainCarContinuous-v0", render_mode=render_mode)
 
 
