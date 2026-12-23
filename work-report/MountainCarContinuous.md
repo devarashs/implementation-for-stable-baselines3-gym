@@ -34,8 +34,8 @@ This work report details the implementation, training, and evaluation of a Soft 
 ```python
 def reward(self, reward):
     pos, vel = self.env.unwrapped.state
-    position_reward = 0.1 * (pos + 1.2)    # Linear progress reward
-    velocity_reward = 15 * abs(vel)        # High velocity bonus
+    position_reward = 0.1 * (pos + 1.2)  # Linear progress reward
+    velocity_reward = 15 * abs(vel)  # High velocity bonus
     return reward + position_reward + velocity_reward
 ```
 
@@ -70,8 +70,8 @@ def reward(self, reward):
 class ShapedRewardWrapper(gym.RewardWrapper):
     def reward(self, reward):
         pos, vel = self.env.unwrapped.state
-        position_reward = 0.1 * (pos + 1.2)    # Encourages moving right
-        velocity_reward = 15 * abs(vel)        # Increased velocity reward
+        position_reward = 0.1 * (pos + 1.2)  # Encourages moving right
+        velocity_reward = 15 * abs(vel)  # Increased velocity reward
         return reward + position_reward + velocity_reward
 ```
 
@@ -85,11 +85,11 @@ class ShapedRewardWrapper(gym.RewardWrapper):
 
 ```python
 # Hyperparameters
-total_timesteps = 500,000
+total_timesteps = 500, 000
 learning_rate = 5e-4
 batch_size = 256
-buffer_size = 100,000
-learning_starts = 10,000
+buffer_size = 100, 000
+learning_starts = 10, 000
 ent_coef = "auto_0.5"
 train_freq = 1
 gradient_steps = 2
@@ -97,8 +97,8 @@ gamma = 0.98
 tau = 0.02
 policy_kwargs = dict(
     net_arch=dict(
-        pi=[256, 256],    # Larger policy network
-        qf=[256, 256]     # Larger Q-function network
+        pi=[256, 256],  # Larger policy network
+        qf=[256, 256],  # Larger Q-function network
     )
 )
 ```
@@ -118,12 +118,12 @@ policy_kwargs = dict(
 # SAC loss components (implemented in Stable Baselines3)
 # Q-function loss (twin critics)
 target_q = reward + gamma * (min(Q1_target, Q2_target) - alpha * log_prob)
-q1_loss = MSE(Q1(s,a), target_q)
-q2_loss = MSE(Q2(s,a), target_q)
+q1_loss = MSE(Q1(s, a), target_q)
+q2_loss = MSE(Q2(s, a), target_q)
 
 # Policy loss (actor)
 actions, log_prob = policy.sample(state)
-q_values = min(Q1(s,a), Q2(s,a))
+q_values = min(Q1(s, a), Q2(s, a))
 policy_loss = alpha * log_prob - q_values
 
 # Temperature (entropy) loss

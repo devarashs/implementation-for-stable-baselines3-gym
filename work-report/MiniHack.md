@@ -115,7 +115,7 @@ class GoalRewardWrapper(Wrapper):
 
 ```python
 # Hyperparameters
-total_timesteps = 1,000,000
+total_timesteps = 1, 000, 000
 policy = "MultiInputPolicy"
 n_steps = 4096
 batch_size = 128

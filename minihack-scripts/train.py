@@ -1,7 +1,7 @@
 import os
 
 from stable_baselines3 import PPO
-from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
+from stable_baselines3.common.callbacks import CheckpointCallback, EvalCallback
 from stable_baselines3.common.monitor import Monitor
 
 from common import train_options
@@ -60,16 +60,11 @@ def main():
     )
 
     checkpoint_callback = CheckpointCallback(
-        save_freq=100_000,
-        save_path=checkpoint_dir,
-        name_prefix="ppo_minihack"
+        save_freq=100_000, save_path=checkpoint_dir, name_prefix="ppo_minihack"
     )
 
     # Training
-    model.learn(
-        total_timesteps=args.timesteps,
-        callback=[eval_callback, checkpoint_callback]
-    )
+    model.learn(total_timesteps=args.timesteps, callback=[eval_callback, checkpoint_callback])
 
     # Save final model
     model.save(f"{models_dir}/ppo_minihack_room")
