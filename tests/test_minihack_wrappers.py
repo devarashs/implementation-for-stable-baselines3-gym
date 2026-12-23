@@ -28,6 +28,7 @@ class FakeRoom(gym.Env):
     def __init__(self, start, goal=(4, 4)):
         self.start, self.goal = start, goal
         self.next_seed = None
+        self._max_episode_steps = 100
         self.last_observation = (np.zeros(27, dtype=np.int64),)
 
     def seed(self, core, disp, reseed):
@@ -52,9 +53,10 @@ class FakeRoom(gym.Env):
         self.steps += 1
         success = tuple(stats[:2]) == self.goal
         status = self.StepStatus.TASK_SUCCESSFUL if success else self.StepStatus.RUNNING
-        if not success and self.steps >= 100:
+        if not success and self.steps >= self._max_episode_steps:
+            # At its own limit NLE quits the game, blanks the arrays and says terminated.
             status = self.StepStatus.ABORTED
-        # NLE sets terminated at its step limit too.
+            stats[:] = 0
         return self._obs(), float(success), bool(status), False, {"end_status": status}
 
 
@@ -74,7 +76,7 @@ def test_a_blocked_move_is_penalised(action):
 
 
 def test_success_is_reported_only_at_the_stairs():
-    env = wrappers.OutcomeWrapper(FakeRoom(start=(2, 4)))
+    env = wrappers.SuccessWrapper(FakeRoom(start=(2, 4)))
     env.reset()
     _, reward, terminated, _, info = env.step(1)
     assert (reward, terminated, info["is_success"]) == (0, False, False)
@@ -83,10 +85,11 @@ def test_success_is_reported_only_at_the_stairs():
 
 
 def test_the_step_limit_is_a_truncation():
-    env = wrappers.OutcomeWrapper(FakeRoom(start=(0, 0)))
+    env = wrappers.limit_steps(FakeRoom(start=(2, 0)))
     env.reset()
-    ends = [env.step(0)[2:4] for _ in range(100)]
-    assert ends == [(False, False)] * 99 + [(False, True)]
+    steps = [env.step(0) for _ in range(100)]
+    assert [step[2:4] for step in steps] == [(False, False)] * 99 + [(False, True)]
+    assert wrappers.position(steps[-1][0]) == (2, 0)
 
 
 def test_every_episode_gets_its_own_reproducible_seed():
