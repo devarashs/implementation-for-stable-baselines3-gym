@@ -1,4 +1,5 @@
 import gymnasium as gym
+import numpy as np
 
 
 def position(obs):
@@ -29,24 +30,41 @@ class WallPenaltyWrapper(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
 
-class SuccessWrapper(gym.Wrapper):
-    """Report whether the agent reached the stairs as info["is_success"].
+class SeedWrapper(gym.Wrapper):
+    """Give NLE a new seed before every episode.
 
-    MiniHack already pays +1 and ends the episode there, so no bonus is added.
+    NLE ignores reset(seed=...), and it forgets seeds set with seed() after one
+    reset. Without this, every later episode uses the system's randomness.
+    """
+
+    def reset(self, *, seed=None, options=None):
+        # As in Gymnasium: a seed restarts the stream, no seed continues it.
+        if seed is not None or not hasattr(self, "generator"):
+            self.generator = np.random.default_rng(seed)
+        core, disp = (int(n) for n in self.generator.integers(2**31, size=2))
+        self.unwrapped.seed(core=core, disp=disp, reseed=False)
+        return self.env.reset(seed=seed, options=options)
+
+
+class OutcomeWrapper(gym.Wrapper):
+    """Report how an episode ended.
+
+    info["is_success"] is True at the stairs. MiniHack already pays +1 and ends
+    the episode there, so no bonus is added. NLE reports its step limit as
+    terminated; the agent did not fail there, so report it as truncated.
     """
 
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
-        goal = self.unwrapped.StepStatus.TASK_SUCCESSFUL
-        info["is_success"] = bool(info["end_status"] == goal)
+        status = self.unwrapped.StepStatus
+        info["is_success"] = bool(info["end_status"] == status.TASK_SUCCESSFUL)
+        if info["end_status"] == status.ABORTED:
+            terminated, truncated = False, True
         return obs, reward, terminated, truncated, info
 
 
-def make_env(render_mode=None, seed=0, wall_penalty=False):
+def make_env(render_mode=None, wall_penalty=False, env_id="MiniHack-Room-5x5-v0"):
     import minihack  # noqa: F401  (registers the environments; Linux only)
 
-    env = gym.make("MiniHack-Room-5x5-v0", render_mode=render_mode)
-    # NLE ignores reset(seed=...); its own generators are seeded separately.
-    env.unwrapped.seed(core=seed, disp=seed, reseed=False)
-    env = SuccessWrapper(env)
+    env = OutcomeWrapper(SeedWrapper(gym.make(env_id, render_mode=render_mode)))
     return WallPenaltyWrapper(env) if wall_penalty else env
