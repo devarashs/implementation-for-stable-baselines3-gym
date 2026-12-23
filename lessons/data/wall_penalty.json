@@ -1,0 +1,155 @@
+{
+ "command": "python -m lessons.wall_penalty",
+ "commit": "e5d2b858d888d0fddcbb1cd37dd498b3b934941f",
+ "platform": "Windows",
+ "versions": {
+  "python": "3.12.16",
+  "stable-baselines3": "2.9.2",
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.5",
+  "torch": "2.16.0+cpu"
+ },
+ "training_steps": 20000,
+ "broken": {
+  "charge_per_move": {
+   "N": {
+    "free": -0.1,
+    "blocked": -0.1
+   },
+   "E": {
+    "free": -0.1,
+    "blocked": -0.1
+   },
+   "S": {
+    "free": -0.1,
+    "blocked": -0.1
+   },
+   "W": {
+    "free": -0.1,
+    "blocked": -0.1
+   },
+   "NE": {
+    "free": 0.0,
+    "blocked": 0.0
+   },
+   "SE": {
+    "free": 0.0,
+    "blocked": 0.0
+   },
+   "SW": {
+    "free": 0.0,
+    "blocked": 0.0
+   },
+   "NW": {
+    "free": 0.0,
+    "blocked": 0.0
+   }
+  },
+  "runs": [
+   {
+    "seed": 0,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "NE",
+     "SE",
+     "NE"
+    ],
+    "training_return": 1.0
+   },
+   {
+    "seed": 1,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "NE",
+     "SE",
+     "NE"
+    ],
+    "training_return": 1.0
+   },
+   {
+    "seed": 2,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "NE",
+     "SE",
+     "NE"
+    ],
+    "training_return": 1.0
+   }
+  ]
+ },
+ "fixed": {
+  "charge_per_move": {
+   "N": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "E": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "S": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "W": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "NE": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "SE": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "SW": {
+    "free": 0.0,
+    "blocked": -0.1
+   },
+   "NW": {
+    "free": 0.0,
+    "blocked": -0.1
+   }
+  },
+  "runs": [
+   {
+    "seed": 0,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "NE",
+     "E",
+     "E"
+    ],
+    "training_return": 1.0
+   },
+   {
+    "seed": 1,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "E",
+     "NE",
+     "E"
+    ],
+    "training_return": 1.0
+   },
+   {
+    "seed": 2,
+    "reached_goal": true,
+    "path": [
+     "SE",
+     "E",
+     "NE",
+     "E"
+    ],
+    "training_return": 1.0
+   }
+  ]
+ }
+}

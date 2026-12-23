@@ -13,6 +13,6 @@
 
 The shaped reward pays more for never finishing. Evaluation therefore uses the native reward, every 5,000 steps with 5 deterministic episodes. The training reward still has this flaw; potential-based shaping would avoid it.
 
-**Result.** None recorded yet. The threshold is 90.
+**Result.** No 100-episode result yet. In the short runs for [lesson 1](../lessons/1-shaped-reward.md), all three seeds reached the flag in all 5 evaluation episodes after 15,000 steps, with native returns of about 94 to 95. The threshold is 90. The default budget has not been measured.
 
 Code: [train.py](../mountaincar-continuous-scripts/train.py), [play.py](../mountaincar-continuous-scripts/play.py)

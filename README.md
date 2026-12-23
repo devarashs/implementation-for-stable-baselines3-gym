@@ -28,4 +28,6 @@ The primary goal is to offer a clear and accessible introduction to RL, showcasi
 
 [Measured results](work-report/README.md#results) exist for CartPole, Acrobot and MountainCar so far, with the raw scores in `results/`. Trained models are not included.
 
+[RL bugs that look like success](lessons/README.md) explains three mistakes that were made here, with measurements.
+
 See [usage.md](usage.md) for installation and commands. MiniHack runs on Linux only and has its own environment.
