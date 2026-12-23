@@ -23,8 +23,8 @@ class WallPenaltyWrapper(gym.Wrapper):
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         new_position = position(obs)
-        # The arrays no longer describe the map once the episode has ended.
-        if new_position == self.last_position and not (terminated or truncated):
+        # The arrays no longer describe the map once the game has ended.
+        if new_position == self.last_position and not terminated:
             reward -= 0.1
         self.last_position = new_position
         return obs, reward, terminated, truncated, info
@@ -46,25 +46,34 @@ class SeedWrapper(gym.Wrapper):
         return self.env.reset(seed=seed, options=options)
 
 
-class OutcomeWrapper(gym.Wrapper):
-    """Report how an episode ended.
+class SuccessWrapper(gym.Wrapper):
+    """Report whether the agent reached the stairs as info["is_success"].
 
-    info["is_success"] is True at the stairs. MiniHack already pays +1 and ends
-    the episode there, so no bonus is added. NLE reports its step limit as
-    terminated; the agent did not fail there, so report it as truncated.
+    MiniHack already pays +1 and ends the episode there, so no bonus is added.
     """
 
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
-        status = self.unwrapped.StepStatus
-        info["is_success"] = bool(info["end_status"] == status.TASK_SUCCESSFUL)
-        if info["end_status"] == status.ABORTED:
-            terminated, truncated = False, True
+        goal = self.unwrapped.StepStatus.TASK_SUCCESSFUL
+        info["is_success"] = bool(info["end_status"] == goal)
         return obs, reward, terminated, truncated, info
+
+
+def limit_steps(env):
+    """Let Gymnasium stop the episode at NLE's step limit, not NLE itself.
+
+    NLE reports its limit as terminated, as if the agent had failed. It also
+    quits the game first, so the last observation is blank. PPO needs truncated
+    and a real observation to estimate what the rest would have been worth.
+    """
+    limit = env.unwrapped._max_episode_steps
+    env.unwrapped._max_episode_steps = limit + 1
+    return gym.wrappers.TimeLimit(env, limit)
 
 
 def make_env(render_mode=None, wall_penalty=False, env_id="MiniHack-Room-5x5-v0"):
     import minihack  # noqa: F401  (registers the environments; Linux only)
 
-    env = OutcomeWrapper(SeedWrapper(gym.make(env_id, render_mode=render_mode)))
+    env = gym.make(env_id, render_mode=render_mode)
+    env = SuccessWrapper(SeedWrapper(limit_steps(env)))
     return WallPenaltyWrapper(env) if wall_penalty else env
