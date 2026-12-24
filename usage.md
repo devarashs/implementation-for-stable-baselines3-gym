@@ -2,57 +2,73 @@
 
 This guide explains how to set up your environment and run each pipeline.
 
-## 1. Create and Activate Conda Environment
+## 1. Install
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run this from the repository root:
 
 ```bash
-conda create -n rl python=3.12.9
-conda activate rl
+uv sync --all-extras
 ```
 
-## 2. Install Dependencies
+This creates `.venv` with the versions pinned in `uv.lock` (and downloads Python 3.12 if you do not have it).
 
-Install required packages:
+| Extra | Needed for |
+| --- | --- |
+| `box2d` | LunarLander |
+| `render` | Watching an agent in a window (all `play` scripts except MiniHack) |
+
+To install only one, use for example `uv sync --extra box2d`. PyTorch is the CPU build, which is enough for these small networks.
+
+### MiniHack (Linux only)
+
+MiniHack depends on NLE, which publishes Linux wheels only and requires an older Gymnasium than the other scripts use. It therefore has its own environment, `minihack-scripts/.venv`, with its own lockfile:
 
 ```bash
-pip install -r requirements.txt
+uv sync --project minihack-scripts
 ```
+
+On Windows, use WSL.
+
+## 2. Where to Run
+
+Run every command below from the repository root. Logs and models are written relative to the current directory, and trained models are not included in the repository.
 
 ## 3. Train Pipelines
 
 ### 3.1 Acrobot-v1 with DQN
 
 ```bash
-python -m acrobot-scripts.train
+uv run python -m acrobot-scripts.train
 ```
 
 ### 3.2 CartPole-v1 with PPO
 
 ```bash
-python -m cartpole-scripts.train
+uv run python -m cartpole-scripts.train
 ```
 
 ### 3.3 MountainCar-v0 with DQN
 
 ```bash
-python -m mountaincar-scripts.train
+uv run python -m mountaincar-scripts.train
 ```
 
 ### 3.4 MountainCar-Continuous-v0 with SAC
 
 ```bash
-python -m mountaincar-continuous-scripts.train
+uv run python -m mountaincar-continuous-scripts.train
 ```
 
 ### 3.5 LunarLander-v3 with DQN
 
 ```bash
-python -m lunarlander-scripts.train
+uv run python -m lunarlander-scripts.train
 ```
 
 ### 3.6 MiniHack-Room-5x5-v0 with PPO
 
 ```bash
-python -m minihack-scripts.train
+uv run --project minihack-scripts python -m minihack-scripts.train
 ```
 
 ## 4. Play Pipelines
@@ -60,42 +76,41 @@ python -m minihack-scripts.train
 ### 4.1 Acrobot-v1 with DQN
 
 ```bash
-python -m acrobot-scripts.play
+uv run python -m acrobot-scripts.play
 ```
 
 ### 4.2 CartPole-v1 with PPO
 
 ```bash
-python -m cartpole-scripts.play
+uv run python -m cartpole-scripts.play
 ```
 
 ### 4.3 MountainCar-v0 with DQN
 
 ```bash
-python -m mountaincar-scripts.play
+uv run python -m mountaincar-scripts.play
 ```
 
 ### 4.4 MountainCar-Continuous-v0 with SAC
 
 ```bash
-python -m mountaincar-continuous-scripts.play
+uv run python -m mountaincar-continuous-scripts.play
 ```
 
 ### 4.5 LunarLander-v3 with DQN
 
 ```bash
-python -m lunarlander-scripts.play
+uv run python -m lunarlander-scripts.play
 ```
 
 ### 4.6 MiniHack-Room-5x5-v0 with PPO
 
 ```bash
-python -m minihack-scripts.play
+uv run --project minihack-scripts python -m minihack-scripts.play
 ```
 
 ## 5. To Open TensorBoard After Training
 
 ```bash
-cd whatever-script-you-want-to-open
-tensorboard --logdir ./logs
+uv run tensorboard --logdir acrobot-scripts/logs
 ```
