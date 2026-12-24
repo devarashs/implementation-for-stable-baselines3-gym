@@ -2,8 +2,8 @@ import os
 
 import gymnasium as gym
 from stable_baselines3 import SAC
-from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.monitor import Monitor
 
 from common import train_options
 
@@ -13,7 +13,7 @@ class ShapedRewardWrapper(gym.RewardWrapper):
         # Enhanced reward shaping to overcome local minima
         pos, vel = self.env.unwrapped.state
         position_reward = 0.1 * (pos + 1.2)  # Encourages moving right
-        velocity_reward = 15 * abs(vel)      # Increased velocity reward
+        velocity_reward = 15 * abs(vel)  # Increased velocity reward
         return reward + position_reward + velocity_reward
 
 
@@ -54,9 +54,9 @@ def main():
         eval_env,
         best_model_save_path=best_model_dir,
         log_path=eval_log_dir,
-        eval_freq=5_000,          # Evaluate every 5k steps
+        eval_freq=5_000,  # Evaluate every 5k steps
         deterministic=True,
-        render=False
+        render=False,
     )
 
     # Create SAC agent with improved parameters
@@ -66,21 +66,21 @@ def main():
         verbose=1,
         seed=args.seed,
         tensorboard_log=log_dir,
-        learning_rate=5e-4,          # Higher learning rate
+        learning_rate=5e-4,  # Higher learning rate
         batch_size=256,
-        buffer_size=100_000,         # Larger replay buffer
-        learning_starts=10_000,      # Wait before learning starts
-        ent_coef="auto_0.5",         # Higher initial entropy for exploration
+        buffer_size=100_000,  # Larger replay buffer
+        learning_starts=10_000,  # Wait before learning starts
+        ent_coef="auto_0.5",  # Higher initial entropy for exploration
         train_freq=1,
-        gradient_steps=2,            # More gradient steps per env step
-        gamma=0.98,                  # Slightly lower discount factor
-        tau=0.02,                    # Slower target update for stability
+        gradient_steps=2,  # More gradient steps per env step
+        gamma=0.98,  # Slightly lower discount factor
+        tau=0.02,  # Slower target update for stability
         policy_kwargs=dict(
             net_arch=dict(
-                pi=[256, 256],       # Larger policy network
-                qf=[256, 256]        # Larger Q-function network
+                pi=[256, 256],  # Larger policy network
+                qf=[256, 256],  # Larger Q-function network
             )
-        )
+        ),
     )
 
     # Train agent with evaluation

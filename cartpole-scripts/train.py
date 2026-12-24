@@ -2,8 +2,8 @@ import os
 
 import gymnasium as gym
 from stable_baselines3 import PPO
-from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.monitor import Monitor
 
 from common import train_options
 
@@ -35,7 +35,7 @@ def main():
         log_path=eval_log_dir,
         eval_freq=2_000,
         deterministic=True,
-        render=False
+        render=False,
     )
 
     # Create PPO agent

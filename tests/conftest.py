@@ -16,7 +16,9 @@ def run(tmp_path_factory):
     def run(module, *args, cwd=workdir):
         environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         command = [sys.executable, "-m", module, *map(str, args)]
-        return subprocess.run(command, cwd=cwd, env=environment, capture_output=True, text=True)
+        return subprocess.run(
+            command, cwd=cwd, env=environment, capture_output=True, text=True, check=False
+        )
 
     run.workdir = workdir
     return run

@@ -2,8 +2,8 @@ import os
 
 import gymnasium as gym
 from stable_baselines3 import DQN
-from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.monitor import Monitor
 
 from common import train_options
 
@@ -35,7 +35,7 @@ def main():
         log_path=eval_log_dir,
         eval_freq=10_000,
         deterministic=True,
-        render=False
+        render=False,
     )
 
     # Create the DQN agent
@@ -53,7 +53,7 @@ def main():
         train_freq=1,
         target_update_interval=500,
         exploration_fraction=0.3,
-        exploration_final_eps=0.05
+        exploration_final_eps=0.05,
     )
 
     # Train the agent
