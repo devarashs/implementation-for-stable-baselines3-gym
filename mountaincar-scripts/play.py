@@ -1,17 +1,12 @@
 import gymnasium as gym
 from stable_baselines3 import DQN
 
-# Load environment with render mode
-env = gym.make("MountainCar-v0", render_mode="human")
+from common import play
 
-# Load trained DQN model
-model = DQN.load("models/dqn_mountaincar")
 
-obs, _ = env.reset()
+def make_env(render_mode):
+    return gym.make("MountainCar-v0", render_mode=render_mode)
 
-for _ in range(2000):
-    action, _states = model.predict(obs)
-    obs, reward, terminated, truncated, info = env.step(action)
 
-    if terminated or truncated:
-        obs, _ = env.reset()
+if __name__ == "__main__":
+    play(DQN, make_env, "models/mountaincar/best/best_model.zip")

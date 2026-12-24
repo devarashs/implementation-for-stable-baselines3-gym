@@ -19,6 +19,9 @@ dependencies = [
 box2d = ["gymnasium[box2d]"]
 render = ["gymnasium[classic-control]"]
 
+[dependency-groups]
+dev = ["pytest>=9"]
+
 [tool.uv]
 package = false
 
@@ -31,3 +34,7 @@ torch = { index = "pytorch-cpu" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

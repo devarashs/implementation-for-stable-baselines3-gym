@@ -71,7 +71,20 @@ uv run python -m lunarlander-scripts.train
 uv run --project minihack-scripts python -m minihack-scripts.train
 ```
 
+Every trainer accepts `--seed` (default 0) and `--timesteps`. The seed fixes the networks, the exploration and every training episode. The evaluation episodes come from `seed + 1`. MiniHack follows the same rule: NLE forgets its seed after each reset, so a wrapper draws a new one for every episode.
+
+During training, the agent is evaluated regularly with deterministic actions. The best one so far is saved as `models/<name>/best/best_model.zip`.
+
 ## 4. Play Pipelines
+
+Play scripts load that best model and act deterministically. Options:
+
+| Option | Meaning |
+| --- | --- |
+| `--episodes 5` | How many episodes to play |
+| `--seed 0` | Seed for the sequence of episodes. The episodes start differently, and the same seed repeats the sequence. |
+| `--no-render` | Print the returns without opening a window |
+| `--model-path PATH` | Another model, such as the final one (`models/dqn_acrobot.zip`). Only load files you trust: loading a model can run code. |
 
 ### 4.1 Acrobot-v1 with DQN
 
