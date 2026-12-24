@@ -24,7 +24,8 @@ What this shows, and what it does not:
 
 - The training seed alone moves the result a lot, so a single good run proves little. Three to five seeds are still few.
 - CartPole used its default budget. Acrobot and MountainCar used 100,000 steps, a tenth of their default, to keep the runs short. Their default budgets have not been measured.
-- LunarLander, continuous MountainCar and MiniHack have only been trained for about 10,000 steps, in the automated tests. That proves that the scripts run, not that the agents learn, so there are no results for them.
+- Continuous MountainCar has only a short check with 5 evaluation episodes per seed; see [its page](MountainCarContinuous.md).
+- LunarLander and MiniHack have only been trained for about 10,000 steps, in the automated tests. That proves that the scripts run, not that the agents learn, so there are no results for them.
 
 These commands produced all of the rows. Each run overwrites the previous model, so every agent plays right after its training.
 

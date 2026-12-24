@@ -63,25 +63,31 @@ def play(algorithm, make_env, model_path, draw_each_step=False):
 
 
 def save_scores(path, model, env_id, eval_seed, returns):
-    packages = ["stable-baselines3", "gymnasium", "numpy", "torch"]
     script = Path(sys.argv[0]).parent.name  # such as acrobot-scripts
     train = f"--seed {model.seed} --timesteps {model._total_timesteps}"
     record = {
         "train_command": f"python -m {script}.train {train}",
         "play_command": f"python -m {script}.play {' '.join(sys.argv[1:])}",
-        "commit": current_commit(),
         "environment": env_id,
         "algorithm": type(model).__name__,
         "training_seed": model.seed,
         "training_steps": model._total_timesteps,
         "steps_trained_when_saved": model.num_timesteps,
         "evaluation_seed": eval_seed,
-        "platform": platform.system(),
-        "versions": {"python": platform.python_version()} | {p: version(p) for p in packages},
+        **run_details(),
         "returns": returns,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+
+def run_details():
+    packages = ["stable-baselines3", "gymnasium", "numpy", "torch"]
+    return {
+        "commit": current_commit(),
+        "platform": platform.system(),
+        "versions": {"python": platform.python_version()} | {p: version(p) for p in packages},
+    }
 
 
 def current_commit():
