@@ -1,90 +1,61 @@
-# Work Reports Index
+# Reports
 
-This directory contains comprehensive work reports for each reinforcement learning environment implemented in this project.
+One short page per environment: what the task is, how the agent is trained, and what has been measured.
 
-## Individual Environment Reports
+## Results
 
-### [Acrobot.md](./Acrobot.md)
+Each row is one training run. The best model saved during that run then played 100 new episodes (evaluation seed 1000) with deterministic actions. "Threshold" is the mean return at which Gymnasium considers the environment solved.
 
-**Environment**: Acrobot-v1
-**Algorithm**: Deep Q-Network (DQN)
-**Focus**: Underactuated pendulum control with sparse rewards
-**Key Features**: Experience replay, target networks, epsilon-greedy exploration
+| Environment | Training steps | Training seed | Mean return | Threshold | Reached | Raw scores |
+| --- | --- | --- | --- | --- | --- | --- |
+| CartPole-v1 | 10,000 | 0 | 422.1 | 475 | no | [cartpole-seed0.json](../results/cartpole-seed0.json) |
+| CartPole-v1 | 10,000 | 1 | 388.3 | 475 | no | [cartpole-seed1.json](../results/cartpole-seed1.json) |
+| CartPole-v1 | 10,000 | 2 | 443.8 | 475 | no | [cartpole-seed2.json](../results/cartpole-seed2.json) |
+| CartPole-v1 | 10,000 | 3 | 500.0 | 475 | yes | [cartpole-seed3.json](../results/cartpole-seed3.json) |
+| CartPole-v1 | 10,000 | 4 | 391.0 | 475 | no | [cartpole-seed4.json](../results/cartpole-seed4.json) |
+| Acrobot-v1 | 100,000 | 0 | -88.0 | -100 | yes | [acrobot-seed0.json](../results/acrobot-seed0.json) |
+| Acrobot-v1 | 100,000 | 1 | -88.7 | -100 | yes | [acrobot-seed1.json](../results/acrobot-seed1.json) |
+| Acrobot-v1 | 100,000 | 2 | -134.4 | -100 | no | [acrobot-seed2.json](../results/acrobot-seed2.json) |
+| MountainCar-v0 | 100,000 | 0 | -194.2 | -110 | no | [mountaincar-seed0.json](../results/mountaincar-seed0.json) |
+| MountainCar-v0 | 100,000 | 1 | -200.0 | -110 | no | [mountaincar-seed1.json](../results/mountaincar-seed1.json) |
+| MountainCar-v0 | 100,000 | 2 | -143.6 | -110 | no | [mountaincar-seed2.json](../results/mountaincar-seed2.json) |
 
-### [CartPole.md](./CartPole.md)
+What this shows, and what it does not:
 
-**Environment**: CartPole-v1
-**Algorithm**: Proximal Policy Optimization (PPO)
-**Focus**: Classic pole balancing with policy gradient methods
-**Key Features**: Clipped objectives, value function estimation, stable learning
+- The training seed alone moves the result a lot, so a single good run proves little. Three to five seeds are still few.
+- CartPole used its default budget. Acrobot and MountainCar used 100,000 steps, a tenth of their default, to keep the runs short. Their default budgets have not been measured.
+- LunarLander, continuous MountainCar and MiniHack have only been trained for about 10,000 steps, in the automated tests. That proves that the scripts run, not that the agents learn, so there are no results for them.
 
-### [MountainCar.md](./MountainCar.md)
+These commands produced all of the rows. Each run overwrites the previous model, so every agent plays right after its training.
 
-**Environment**: MountainCar-v0
-**Algorithm**: Deep Q-Network (DQN)
-**Focus**: Momentum-based hill climbing with discrete actions
-**Key Features**: Extended exploration, sparse reward handling, gradient clipping
+```bash
+for seed in 0 1 2 3 4; do
+  uv run python -m cartpole-scripts.train --seed $seed --timesteps 10000
+  uv run python -m cartpole-scripts.play --no-render --episodes 100 --seed 1000 --save-scores results/cartpole-seed$seed.json
+done
+for name in acrobot mountaincar; do
+  for seed in 0 1 2; do
+    uv run python -m $name-scripts.train --seed $seed --timesteps 100000
+    uv run python -m $name-scripts.play --no-render --episodes 100 --seed 1000 --save-scores results/$name-seed$seed.json
+  done
+done
+```
 
-### [MountainCarContinuous.md](./MountainCarContinuous.md)
+Each JSON file holds its own two commands, the commit, the seeds, the package versions and every episode's return. The commands and commit were added to these files afterwards: the runs were made just before commit `5d9fd6a`, with the same training scripts that it contains. New files record them automatically.
 
-**Environment**: MountainCarContinuous-v0
-**Algorithm**: Soft Actor-Critic (SAC)
-**Focus**: Continuous control with custom reward shaping
-**Key Features**: Entropy regularization, twin critics, reward engineering
+The same seed gives the same result on the same machine and versions. Another platform or PyTorch version can give a different one.
 
-### [LunarLander.md](./LunarLander.md)
+## Pages
 
-**Environment**: LunarLander-v3
-**Algorithm**: Deep Q-Network (DQN)
-**Focus**: Complex physics simulation with multi-objective optimization
-**Key Features**: Conservative learning, large replay buffer, systematic evaluation
+| Environment | Algorithm |
+| --- | --- |
+| [CartPole-v1](CartPole.md) | PPO |
+| [Acrobot-v1](Acrobot.md) | DQN |
+| [MountainCar-v0](MountainCar.md) | DQN |
+| [MountainCarContinuous-v0](MountainCarContinuous.md) | SAC |
+| [LunarLander-v3](LunarLander.md) | DQN |
+| [MiniHack-Room-5x5-v0](MiniHack.md) | PPO |
 
-### [MiniHack.md](./MiniHack.md)
+Earlier versions of these reports said that all six environments were solved with fixed seeds. No scores had been kept and no script set a seed, so those claims were removed.
 
-**Environment**: MiniHack-Room-5x5-v0
-**Algorithm**: Proximal Policy Optimization (PPO)
-**Focus**: Grid-based navigation with symbolic observations
-**Key Features**: Multi-input policy, custom wrappers, comprehensive monitoring
-
-## Comprehensive Analysis
-
-### [ProjectSummary.md](./ProjectSummary.md)
-
-**Comprehensive overview** of the entire project including:
-
-- Technical architecture and algorithm comparison
-- Key innovations and custom implementations
-- Results analysis across all environments
-- Engineering practices and code quality
-- Lessons learned and future development opportunities
-
-## Quick Reference
-
-### Algorithm Distribution
-
-- **DQN**: Acrobot, MountainCar, LunarLander
-- **PPO**: CartPole, MiniHack
-- **SAC**: MountainCarContinuous
-
-### Environment Categories
-
-- **Classic Control**: Acrobot, CartPole, MountainCar, MountainCarContinuous, LunarLander
-- **Grid Navigation**: MiniHack
-
-### Key Technical Contributions
-
-- **Custom Reward Shaping**: MountainCarContinuous velocity rewards
-- **Multi-Input Handling**: MiniHack symbolic observations
-- **Production Infrastructure**: Comprehensive monitoring across all environments
-- **Environment Wrappers**: Wall penalties and goal detection
-
-### Training Statistics
-
-- **Total Training Steps**: 5.5+ million across all environments
-- **Environments Solved**: 6/6 successfully implemented and trained
-- **Model Variants**: 12+ trained models with checkpoints
-- **Documentation Pages**: 7 comprehensive reports
-
----
-
-**Note**: Each individual report contains detailed technical analysis, implementation details, results, and lessons learned specific to that environment and algorithm combination. The ProjectSummary provides a high-level overview connecting all implementations together.
+For tuned hyperparameters and larger benchmarks, see [rl-baselines3-zoo](https://github.com/DLR-RM/rl-baselines3-zoo).

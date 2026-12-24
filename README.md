@@ -17,13 +17,15 @@ The primary goal is to offer a clear and accessible introduction to RL, showcasi
 
 ## What's Inside
 
-This project includes implementations of the following RL algorithms and environments:
+| Environment | Algorithm | Report |
+| --- | --- | --- |
+| CartPole-v1 | Proximal Policy Optimization (PPO) | [CartPole](work-report/CartPole.md) |
+| Acrobot-v1 | Deep Q-Network (DQN) | [Acrobot](work-report/Acrobot.md) |
+| MountainCar-v0 | Deep Q-Network (DQN) | [MountainCar](work-report/MountainCar.md) |
+| MountainCarContinuous-v0 | Soft Actor-Critic (SAC) | [MountainCarContinuous](work-report/MountainCarContinuous.md) |
+| LunarLander-v3 | Deep Q-Network (DQN) | [LunarLander](work-report/LunarLander.md) |
+| MiniHack-Room-5x5-v0 | Proximal Policy Optimization (PPO) | [MiniHack](work-report/MiniHack.md) |
 
-- **CartPole-v1:** Solved using **Proximal Policy Optimization (PPO)**. PPO is a policy gradient algorithm that optimizes the policy directly.
-- **MountainCar-v0:** Solved using **Deep Q-Network (DQN)**. DQN is a value-based algorithm that learns to estimate the optimal action-value function.
-- **MountainCarContinuous-v0:** Solved using **Soft Actor-Critic (SAC)**. SAC is an off-policy actor-critic algorithm that aims to maximize both reward and entropy.
-- **Acrobot-v1:** Solved using **Deep Q-Network (DQN)**. This demonstrates the application of DQN to a more complex control problem.
-- **LunarLander-v3:** Solved using **Deep Q-Network (DQN)**. This example shows how DQN can be applied to a classic control problem with continuous state space and discrete actions.
-- **MiniHack-Room-5x5-v0:** Solved using **Proximal Policy Optimization (PPO)**. This environment is a grid-based game that requires navigation and decision-making skills.
+[Measured results](work-report/README.md#results) exist for CartPole, Acrobot and MountainCar so far, with the raw scores in `results/`. Trained models are not included.
 
 See [usage.md](usage.md) for installation and commands. MiniHack runs on Linux only and has its own environment.
